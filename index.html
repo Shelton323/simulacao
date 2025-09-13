@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulação - Sistema de Gestão de Cheias</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0A2342;
+            --primary: #2C5F9E;
+            --primary-light: #4C8CE6;
+            --alert: #FF6B6B;
+            --warning: #FFE66D;
+            --normal: #4CAF50;
+            --background: #F8F9FA;
+            --text: #333333;
+            --text-light: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --sidebar-width: 250px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo h1 {
+            font-size: 20px;
+            margin-top: 10px;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+        
+        .nav-menu li {
+            margin-bottom: 5px;
+        }
+        
+        .nav-menu a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .nav-menu a:hover, .nav-menu a.active {
+            background-color: var(--primary);
+        }
+        
+        .nav-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .btn i {
+            margin-right: 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-alert {
+            background-color: var(--alert);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--text);
+        }
+        
+        .simulation-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .simulation-display {
+            height: 400px;
+            background-color: #e6f7ff;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .water-level {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--primary-light);
+            transition: height 0.5s ease;
+        }
+        
+        .area-marker {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 107, 107, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-water fa-2x"></i>
+            <h1 class="logo-text">Gestão de Cheias</h1>
+        </div>
+        
+        <ul class="nav-menu">
+            <li><a href="dashboard.html"><i class="fas fa-th-large"></i> <span class="nav-text">Dashboard</span></a></li>
+            <li><a href="mapa.html"><i class="fas fa-map"></i> <span class="nav-text">Mapa Interativo</span></a></li>
+            <li><a href="alertas.html"><i class="fas fa-bell"></i> <span class="nav-text">Alertas</span></a></li>
+            <li><a href="sensores.html"><i class="fas fa-sensor"></i> <span class="nav-text">Sensores</span></a></li>
+            <li><a href="previsao.html"><i class="fas fa-brain"></i> <span class="nav-text">Previsão com IA</span></a></li>
+            <li><a href="simulacao.html" class="active"><i class="fas fa-project-diagram"></i> <span class="nav-text">Simulação</span></a></li>
+            <li><a href="emergencia.html"><i class="fas fa-exclamation-triangle"></i> <span class="nav-text">Emergência</span></a></li>
+            <li><a href="relatorios.html"><i class="fas fa-chart-bar"></i> <span class="nav-text">Relatórios</span></a></li>
+            <li><a href="populacao.html"><i class="fas fa-users"></i> <span class="nav-text">População</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h2>Simulação</h2>
+            <div class="user-info">
+                <img src="https://ui-avatars.com/api/?name=Admin+Sistema&background=2C5F9E&color=fff" alt="User">
+                <span>Administrador</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Simulação de Cenários de Cheia</div>
+            </div>
+            
+            <div class="simulation-controls">
+                <button class="btn btn-primary">Cenário Leve (+1m)</button>
+                <button class="btn btn-warning">Cenário Moderado (+2m)</button>
+                <button class="btn btn-alert">Cenário Severo (+3m)</button>
+                <div style="flex: 1; padding: 0 15px;">
+                    <input type="range" min="0" max="300" value="100" style="width: 100%;">
+                </div>
+                <button class="btn btn-primary"><i class="fas fa-play"></i> Executar Simulação</button>
+            </div>
+            
+            <div class="simulation-display">
+                <div class="water-level" style="height: 35%;"></div>
+                <div style="position: absolute; bottom: 40%; left: 20%;">
+                    <div class="area-marker">Zona A</div>
+                </div>
+                <div style="position: absolute; bottom: 50%; left: 50%;">
+                    <div class="area-marker">Zona B</div>
+                </div>
+                <div style="position: absolute; bottom: 45%; left: 75%;">
+                    <div class="area-marker">Zona C</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 15px;">
+                <p>Nível simulado: 4.2m | Áreas afetadas: 3 | População impactada: ~12.400</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Resultados da Simulação</div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="margin-bottom: 15px;">Áreas Afetadas</h3>
+                    <ul style="list-style: none;">
+                        <li style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <div><strong>Zona A</strong> - Centro Urbano</div>
+                            <div>~5.200 habitantes</div>
+                            <div>15% de área inundada</div>
+                        </li>
+                        <li style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <div><strong>Zona B</strong> - Zona Industrial</div>
+                            <div>~800 habitantes</div>
+                            <div>22% de área inundada</div>
+                        </li>
+                        <li style="padding: 10px;">
+                            <div><strong>Zona C</strong> - Zona Rural</div>
+                            <div>~6.400 habitantes</div>
+                            <div>8% de área inundada</div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 style="margin-bottom: 15px;">Infraestruturas Críticas</h3>
+                    <ul style="list-style: none;">
+                        <li style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <div><strong>Hospital Central</strong></div>
+                            <div>Nível de risco: <span style="color: var(--warning);">Moderado</span></div>
+                        </li>
+                        <li style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <div><strong>Estação de Tratamento de Água</strong></div>
+                            <div>Nível de risco: <span style="color: var(--alert);">Alto</span></div>
+                        </li>
+                        <li style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <div><strong>Subestação Elétrica</strong></div>
+                            <div>Nível de risco: <span style="color: var(--alert);">Alto</span></div>
+                        </li>
+                        <li style="padding: 10px;">
+                            <div><strong>Escola Primária</strong></div>
+                            <div>Nível de risco: <span style="color: var(--normal);">Baixo</span></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const slider = document.querySelector('input[type="range"]');
+        const waterLevel = document.querySelector('.water-level');
+        
+        if (slider && waterLevel) {
+            slider.addEventListener('input', () => {
+                const value = slider.value;
+                const height = 35 + (value / 300) * 45;
+                waterLevel.style.height = `${height}%`;
+                
+                const simulatedLevel = (4.2 + (value / 300) * 2.5).toFixed(1);
+                const affectedPeople = Math.round(12400 + (value / 300) * 6000);
+                document.querySelector('.simulation-display + div p').textContent = 
+                    `Nível simulado: ${simulatedLevel}m | Áreas afetadas: 3 | População impactada: ~${affectedPeople.toLocaleString()}`;
+            });
+        }
+    </script>
+</body>
+</html>
